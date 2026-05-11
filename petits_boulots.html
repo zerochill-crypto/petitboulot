@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PetitsBoulots — Services à domicile</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green: #2ecc71;
+      --green-dark: #1a9e50;
+      --green-light: #eafaf1;
+      --cream: #fdf9f3;
+      --dark: #1a1a1a;
+      --gray: #6b7280;
+      --light-gray: #f3f4f6;
+      --border: #e5e7eb;
+      --shadow: 0 4px 24px rgba(0,0,0,0.08);
+      --radius: 16px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--dark);
+      min-height: 100vh;
+    }
+
+    /* ─── HEADER ─── */
+    header {
+      background: var(--dark);
+      color: white;
+      padding: 0 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 70px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.5rem;
+      letter-spacing: -0.5px;
+    }
+    .logo span { color: var(--green); }
+
+    nav a {
+      color: #ccc;
+      text-decoration: none;
+      margin-left: 28px;
+      font-size: 0.9rem;
+      transition: color .2s;
+    }
+    nav a:hover { color: var(--green); }
+
+    /* ─── HERO ─── */
+    .hero {
+      background: var(--dark);
+      color: white;
+      padding: 80px 40px 100px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(46,204,113,0.18) 0%, transparent 70%);
+      top: -100px; left: 50%; transform: translateX(-50%);
+      pointer-events: none;
+    }
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.4rem, 5vw, 4rem);
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 18px;
+      position: relative;
+    }
+    .hero h1 em {
+      font-style: normal;
+      color: var(--green);
+    }
+    .hero p {
+      font-size: 1.15rem;
+      color: #aaa;
+      max-width: 520px;
+      margin: 0 auto 36px;
+    }
+    .hero-btn {
+      background: var(--green);
+      color: white;
+      border: none;
+      padding: 14px 36px;
+      border-radius: 50px;
+      font-size: 1rem;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: background .2s, transform .15s;
+    }
+    .hero-btn:hover { background: var(--green-dark); transform: translateY(-2px); }
+
+    /* ─── SECTION ─── */
+    section {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 60px 24px;
+    }
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.9rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .section-subtitle {
+      color: var(--gray);
+      margin-bottom: 36px;
+      font-size: 1rem;
+    }
+
+    /* ─── CARD FORM ─── */
+    .card {
+      background: white;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 40px;
+    }
+
+    /* ─── SERVICES GRID ─── */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .service-item {
+      position: relative;
+    }
+    .service-item input[type="checkbox"] {
+      position: absolute;
+      opacity: 0;
+      width: 0; height: 0;
+    }
+    .service-item label {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 20px 14px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: border-color .2s, background .2s;
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--dark);
+      user-select: none;
+    }
+    .service-item label .icon {
+      font-size: 2rem;
+      line-height: 1;
+    }
+    .service-item input:checked + label {
+      border-color: var(--green);
+      background: var(--green-light);
+      color: var(--green-dark);
+    }
+    .service-item label:hover {
+      border-color: var(--green);
+    }
+
+    /* "Autre" textarea reveal */
+    .autre-block {
+      display: none;
+      margin-top: 16px;
+    }
+    .autre-block.visible { display: block; }
+    .autre-block textarea {
+      width: 100%;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      resize: vertical;
+      min-height: 100px;
+      color: var(--dark);
+      transition: border-color .2s;
+    }
+    .autre-block textarea:focus {
+      outline: none;
+      border-color: var(--green);
+    }
+    .autre-block label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--gray);
+      margin-bottom: 8px;
+    }
+
+    /* ─── FORM FIELDS ─── */
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-top: 28px;
+    }
+    @media (max-width: 600px) {
+      .form-row { grid-template-columns: 1fr; }
+      header { padding: 0 20px; }
+      .hero { padding: 60px 24px 80px; }
+      .card { padding: 24px; }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .field.full { grid-column: 1 / -1; }
+    .field label {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--gray);
+    }
+    .field input, .field textarea, .field select {
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      color: var(--dark);
+      background: white;
+      transition: border-color .2s;
+    }
+    .field input:focus, .field textarea:focus, .field select:focus {
+      outline: none;
+      border-color: var(--green);
+    }
+    .field input::placeholder, .field textarea::placeholder {
+      color: #bbb;
+    }
+
+    /* ─── SUBMIT ─── */
+    .submit-row {
+      margin-top: 28px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .btn-submit {
+      background: var(--green);
+      color: white;
+      border: none;
+      padding: 14px 38px;
+      border-radius: 50px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background .2s, transform .15s;
+    }
+    .btn-submit:hover { background: var(--green-dark); transform: translateY(-2px); }
+    .btn-submit:active { transform: translateY(0); }
+
+    .note {
+      font-size: 0.82rem;
+      color: var(--gray);
+    }
+
+    /* ─── SUCCESS MESSAGE ─── */
+    .success-msg {
+      display: none;
+      background: var(--green-light);
+      border: 2px solid var(--green);
+      border-radius: 12px;
+      padding: 18px 24px;
+      color: var(--green-dark);
+      font-weight: 500;
+      margin-top: 20px;
+      animation: fadeIn .4s ease;
+    }
+    .success-msg.show { display: flex; gap: 12px; align-items: center; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── HOW IT WORKS ─── */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-top: 10px;
+    }
+    .step {
+      background: white;
+      border-radius: var(--radius);
+      padding: 28px 22px;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+    .step-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: var(--green);
+      line-height: 1;
+      margin-bottom: 10px;
+    }
+    .step h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .step p {
+      font-size: 0.88rem;
+      color: var(--gray);
+      line-height: 1.5;
+    }
+
+    /* ─── FOOTER ─── */
+    footer {
+      background: var(--dark);
+      color: #666;
+      text-align: center;
+      padding: 28px 20px;
+      font-size: 0.85rem;
+      margin-top: 40px;
+    }
+    footer span { color: var(--green); }
+
+    /* divider */
+    .divider {
+      height: 1px;
+      background: var(--border);
+      max-width: 900px;
+      margin: 0 auto;
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">Petits<span>Boulots</span></div>
+  <nav>
+    <a href="#demande">Faire une demande</a>
+    <a href="#comment">Comment ça marche</a>
+    <a href="#dispo">Disponibilités</a>
+  </nav>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <h1>Des petits services,<br><em>livrés près de chez vous</em></h1>
+  <p>Tonte, lavage de voiture, bricolage… Dites-nous ce dont vous avez besoin et on s'occupe du reste.</p>
+  <a href="#demande" class="hero-btn">Faire une demande →</a>
+</div>
+
+<!-- COMMENT ÇA MARCHE -->
+<section id="comment">
+  <div class="section-title">Comment ça marche ?</div>
+  <div class="section-subtitle">Simple comme bonjour, en 3 étapes.</div>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">01</div>
+      <h3>Choisissez un service</h3>
+      <p>Cochez ce dont vous avez besoin parmi notre liste ou décrivez votre demande.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <h3>Laissez vos coordonnées</h3>
+      <p>Numéro de téléphone ou adresse e-mail pour qu'on puisse vous contacter.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <h3>On vous rappelle</h3>
+      <p>Un prestataire vous contacte rapidement pour fixer un rendez-vous.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- DISPONIBILITÉS -->
+<section id="dispo">
+  <div class="section-title">Nos disponibilités</div>
+  <div class="section-subtitle">Quand pouvez-vous faire appel à nous ?</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;">
+
+    <div style="background:white;border-radius:16px;box-shadow:0 4px 24px rgba(0,0,0,0.08);padding:28px 24px;border-top:4px solid var(--green);">
+      <div style="font-size:1.6rem;margin-bottom:10px;">📅</div>
+      <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;margin-bottom:6px;">Lundi — Vendredi</div>
+      <div style="font-size:1.3rem;font-weight:700;color:var(--green);font-family:'Syne',sans-serif;">17h – 18h30</div>
+      <div style="font-size:0.85rem;color:var(--gray);margin-top:6px;">Après les heures de travail</div>
+    </div>
+
+    <div style="background:white;border-radius:16px;box-shadow:0 4px 24px rgba(0,0,0,0.08);padding:28px 24px;border-top:4px solid var(--green);">
+      <div style="font-size:1.6rem;margin-bottom:10px;">🌞</div>
+      <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;margin-bottom:6px;">Samedi — Dimanche</div>
+      <div style="font-size:1.3rem;font-weight:700;color:var(--green);font-family:'Syne',sans-serif;">10h – 18h30</div>
+      <div style="font-size:0.85rem;color:var(--gray);margin-top:6px;">Disponibles dès 10h du matin</div>
+    </div>
+
+    <div style="background:#fffbeb;border-radius:16px;box-shadow:0 4px 24px rgba(0,0,0,0.08);padding:28px 24px;border-top:4px solid #f59e0b;">
+      <div style="font-size:1.6rem;margin-bottom:10px;">⚠️</div>
+      <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;margin-bottom:6px;color:#92400e;">Attention</div>
+      <div style="font-size:0.88rem;color:#78350f;line-height:1.6;">Il peut arriver que nous ne soyons <strong>pas disponibles</strong> durant nos horaires habituels. Nous vous préviendrons dès que possible en cas d'indisponibilité.</div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- FORMULAIRE -->
+<section id="demande">
+  <div class="section-title">Votre demande</div>
+  <div class="section-subtitle">Sélectionnez un ou plusieurs services et laissez vos coordonnées.</div>
+
+  <div class="card">
+
+    <!-- SERVICES -->
+    <div class="services-grid">
+
+      <div class="service-item">
+        <input type="checkbox" id="pelouse" name="services" value="Tonte de pelouse"/>
+        <label for="pelouse">
+          <span class="icon">🌿</span>
+          Tonte de pelouse
+          <span style="font-size:0.72rem;color:#888;font-weight:400;line-height:1.3;">⚠️ Le matériel doit être fourni sur place</span>
+          <span style="font-size:0.8rem;color:var(--green-dark);font-weight:600;background:var(--green-light);padding:2px 8px;border-radius:20px;">10 €/h</span>
+          <span style="font-size:0.72rem;color:#b45309;font-weight:400;line-height:1.3;">⚡ +10% si très mal entretenu</span>
+        </label>
+      </div>
+
+      <div class="service-item">
+        <input type="checkbox" id="voiture" name="services" value="Lavage de voiture" onchange="toggleVoiture(this)"/>
+        <label for="voiture">
+          <span class="icon">🚗</span>
+          Lavage de voiture
+          <span style="font-size:0.72rem;color:#888;font-weight:400;line-height:1.3;">⚠️ Le matériel doit être fourni sur place</span>
+          <span style="font-size:0.8rem;color:var(--green-dark);font-weight:600;background:var(--green-light);padding:2px 8px;border-radius:20px;">Extérieur 10 € — Intérieur 15 €</span>
+          <span style="font-size:0.72rem;color:#b45309;font-weight:400;line-height:1.3;">⚡ +10% si très mal entretenu</span>
+        </label>
+      </div>
+
+      <div class="service-item">
+        <input type="checkbox" id="menage" name="services" value="Ménage" onchange="toggleMenage(this)"/>
+        <label for="menage">
+          <span class="icon">🧹</span>
+          Ménage
+          <span style="font-size:0.72rem;color:#888;font-weight:400;line-height:1.3;">⚠️ Le matériel doit être fourni sur place</span>
+          <span style="font-size:0.8rem;color:var(--green-dark);font-weight:600;background:var(--green-light);padding:2px 8px;border-radius:20px;">10 €/h</span>
+          <span style="font-size:0.72rem;color:#b45309;font-weight:400;line-height:1.3;">⚡ +10% si très mal entretenu</span>
+        </label>
+      </div>
+
+      <div class="service-item">
+        <input type="checkbox" id="jardinage" name="services" value="Jardinage" onchange="toggleJardinage(this)"/>
+        <label for="jardinage">
+          <span class="icon">🌱</span>
+          Jardinage
+          <span style="font-size:0.72rem;color:#888;font-weight:400;line-height:1.3;">⚠️ Le matériel doit être fourni sur place — plantes non fournies si besoin</span>
+          <span style="font-size:0.8rem;color:var(--green-dark);font-weight:600;background:var(--green-light);padding:2px 8px;border-radius:20px;">10 €/h</span>
+          <span style="font-size:0.72rem;color:#b45309;font-weight:400;line-height:1.3;">⚡ +10% si très mal entretenu</span>
+        </label>
+      </div>
+
+      <div class="service-item">
+        <input type="checkbox" id="garde" name="services" value="Garde d'animaux" onchange="toggleGarde(this)"/>
+        <label for="garde">
+          <span class="icon">🐾</span>
+          Garde d'animaux
+          <span style="font-size:0.72rem;color:#888;font-weight:400;line-height:1.3;">🌅 Du matin au soir uniquement</span>
+          <span style="font-size:0.8rem;color:var(--green-dark);font-weight:600;background:var(--green-light);padding:2px 8px;border-radius:20px;">8 €/h</span>
+        </label>
+      </div>
+
+      <!-- AUTRE -->
+      <div class="service-item">
+        <input type="checkbox" id="autre" name="services" value="Autre" onchange="toggleAutre(this)"/>
+        <label for="autre">
+          <span class="icon">✏️</span>
+          Autre…
+          <span style="font-size:0.72rem;color:#888;font-weight:400;line-height:1.3;">📋 Votre demande sera traitée</span>
+          <span style="font-size:0.8rem;color:#92400e;font-weight:600;background:#fffbeb;padding:2px 8px;border-radius:20px;">Prix à déterminer</span>
+        </label>
+      </div>
+
+    </div>
+
+    <!-- CHAMP MENAGE -->
+    <div class="autre-block" id="menageBlock">
+      <label for="menageType">Type de ménage :</label>
+      <select id="menageType" style="width:100%;border:2px solid var(--border);border-radius:10px;padding:12px 14px;font-family:'DM Sans',sans-serif;font-size:0.95rem;color:var(--dark);background:white;">
+        <option value="">-- Choisissez une option --</option>
+        <option value="Nettoyage complet">Nettoyage complet</option>
+        <option value="Cuisine uniquement">Cuisine uniquement</option>
+        <option value="Salle de bain uniquement">Salle de bain uniquement</option>
+        <option value="Chambres uniquement">Chambres uniquement</option>
+        <option value="Salon uniquement">Salon uniquement</option>
+        <option value="Vitres et fenêtres">Vitres et fenêtres</option>
+        <option value="Repassage">Repassage</option>
+      </select>
+    </div>
+
+    <!-- CHAMP JARDINAGE -->
+    <div class="autre-block" id="jardinageBlock">
+      <label for="jardinageType">Type de jardinage :</label>
+      <select id="jardinageType" style="width:100%;border:2px solid var(--border);border-radius:10px;padding:12px 14px;font-family:'DM Sans',sans-serif;font-size:0.95rem;color:var(--dark);background:white;">
+        <option value="">-- Choisissez une option --</option>
+        <option value="Taille de haies simple">Taille de haies simple</option>
+        <option value="Désherbage">Désherbage</option>
+        <option value="Plantation">Plantation</option>
+        <option value="Ramassage de feuilles">Ramassage de feuilles</option>
+        <option value="Arrosage">Arrosage</option>
+        <option value="Entretien général du jardin">Entretien général du jardin</option>
+      </select>
+    </div>
+
+    <!-- CHAMP VOITURE -->
+    <div class="autre-block" id="voitureBlock">
+      <label for="voitureType">Type de lavage souhaité :</label>
+      <select id="voitureType" style="width:100%;border:2px solid var(--border);border-radius:10px;padding:12px 14px;font-family:'DM Sans',sans-serif;font-size:0.95rem;color:var(--dark);background:white;transition:border-color .2s;">
+        <option value="">-- Choisissez une option --</option>
+        <option value="Extérieur uniquement (10 €)">Extérieur uniquement — 10 €</option>
+        <option value="Intérieur uniquement (15 €)">Intérieur uniquement — 15 €</option>
+        <option value="Extérieur + Intérieur (25 €)">Extérieur + Intérieur — 25 €</option>
+      </select>
+    </div>
+
+    <!-- CHAMP GARDE ANIMAUX -->
+    <div class="autre-block" id="gardeBlock">
+      <label for="animalPrecision">Précisez l'espèce de votre animal :</label>
+      <select id="animalEspece" style="width:100%;border:2px solid var(--border);border-radius:10px;padding:12px 14px;font-family:'DM Sans',sans-serif;font-size:0.95rem;color:var(--dark);background:white;margin-bottom:10px;">
+        <option value="">-- Choisissez l'espèce --</option>
+        <option value="Chien">Chien</option>
+        <option value="Chat">Chat</option>
+        <option value="Lapin">Lapin</option>
+        <option value="Oiseau">Oiseau</option>
+        <option value="Rongeur (hamster, cochon d'inde...)">Rongeur (hamster, cochon d'inde…)</option>
+        <option value="Reptile">Reptile</option>
+        <option value="Autre animal">Autre animal</option>
+      </select>
+      <textarea id="animalPrecision" rows="2" placeholder="Précisez : race, âge, particularités…"></textarea>
+    </div>
+
+    <!-- CHAMP AUTRE -->
+    <div class="autre-block" id="autreBlock">
+      <label for="autrePrecision">Décrivez votre besoin :</label>
+      <textarea id="autrePrecision" placeholder="Ex : Repeindre une pièce, promener mon chien deux fois par semaine…"></textarea>
+      <p style="margin-top:10px;font-size:0.82rem;color:var(--green-dark);background:var(--green-light);border-radius:8px;padding:10px 14px;">✅ Votre demande sera étudiée et traitée dès réception. Nous vous recontactons rapidement.</p>
+    </div>
+
+    <!-- PAIEMENT -->
+    <p style="margin-bottom:20px;background:#fff8e1;border:2px solid #f59e0b;border-radius:10px;padding:12px 16px;font-size:0.9rem;color:#92400e;">
+      💵 <strong>Paiement en espèces uniquement</strong> — Nous n'acceptons pas les chèques, cartes bancaires ou virements.
+    </p>
+
+    <!-- COORDONNÉES -->
+    <div class="form-row">
+      <div class="field">
+        <label for="prenom">Prénom *</label>
+        <input type="text" id="prenom" placeholder="Jean"/>
+      </div>
+      <div class="field">
+        <label for="nom">Nom</label>
+        <input type="text" id="nom" placeholder="Dupont"/>
+      </div>
+      <div class="field">
+        <label for="tel">📞 Numéro de téléphone</label>
+        <input type="tel" id="tel" placeholder="06 12 34 56 78"/>
+      </div>
+      <div class="field">
+        <label for="email">✉️ Adresse e-mail</label>
+        <input type="email" id="email" placeholder="jean@exemple.fr"/>
+      </div>
+      <div class="field full">
+        <label for="adresse">📍 Votre adresse</label>
+        <input type="text" id="adresse" placeholder="12 rue des Lilas, 75020 Paris"/>
+      </div>
+      <div class="field full">
+        <label for="message">Message complémentaire</label>
+        <textarea id="message" rows="3" placeholder="Précisez vos disponibilités, la taille de votre jardin, etc."></textarea>
+      </div>
+    </div>
+
+    <div class="submit-row">
+      <button class="btn-submit" onclick="envoyerDemande()">Envoyer ma demande</button>
+      <span class="note">* Au moins téléphone ou e-mail requis</span>
+    </div>
+
+    <div id="resumeBox" style="display:none;margin-top:20px;background:#f9fafb;border:2px solid var(--border);border-radius:12px;padding:24px;">
+      <p style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:12px;">📋 Récapitulatif de la demande</p>
+      <p style="font-size:0.85rem;color:var(--gray);margin-bottom:12px;">Envoyez ce message à <strong>petitboulot@proton.me</strong> par Gmail ou tout autre moyen :</p>
+      <pre id="resumeTexte" style="background:white;border:1px solid var(--border);border-radius:8px;padding:16px;font-family:'DM Sans',sans-serif;font-size:0.9rem;white-space:pre-wrap;line-height:1.7;"></pre>
+      <button onclick="copierResume()" style="margin-top:14px;background:var(--green);color:white;border:none;padding:10px 24px;border-radius:50px;font-family:'DM Sans',sans-serif;font-size:0.9rem;cursor:pointer;">📋 Copier le texte</button>
+      <span id="copieOk" style="display:none;margin-left:12px;color:var(--green-dark);font-size:0.85rem;font-weight:600;">✅ Copié !</span>
+    </div>
+
+    <div id="emailInstruction" style="display:none;margin-top:24px;background:#1a1a1a;border-radius:14px;padding:28px 24px;text-align:center;">
+      <div style="font-size:2rem;margin-bottom:10px;">📧</div>
+      <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.4rem;color:white;margin-bottom:8px;">Copiez le texte ci-dessus</div>
+      <div style="font-size:1rem;color:#aaa;margin-bottom:16px;">et envoyez-le par email à :</div>
+      <div style="font-size:1.3rem;font-weight:700;color:#2ecc71;margin-bottom:6px;">petitboulot@proton.me</div>
+      <div style="display:inline-block;background:#2ecc71;color:white;font-family:'Syne',sans-serif;font-weight:700;font-size:1.1rem;padding:10px 28px;border-radius:50px;margin-top:10px;">
+        Objet : <span style="text-decoration:underline;">Petit Boulot</span>
+      </div>
+    </div>
+
+    <div class="success-msg" id="successMsg">
+      ✅ &nbsp;Merci ! Votre demande a bien été envoyée. On vous contacte très bientôt.
+    </div>
+
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div style="margin-bottom:12px;font-size:1rem;">
+    ✉️ <a href="mailto:petitboulot@proton.me" style="color:var(--green);text-decoration:none;font-weight:600;">petitboulot@proton.me</a>
+  </div>
+  © 2025 <span>PetitsBoulots</span> — Tous droits réservés
+</footer>
+
+<script>
+  function copierResume() {
+    const texte = document.getElementById('resumeTexte').innerText;
+    navigator.clipboard.writeText(texte).then(() => {
+      const ok = document.getElementById('copieOk');
+      ok.style.display = 'inline';
+      setTimeout(() => { ok.style.display = 'none'; }, 2500);
+    }).catch(() => {
+      // fallback si clipboard API bloquée
+      const range = document.createRange();
+      range.selectNode(document.getElementById('resumeTexte'));
+      window.getSelection().removeAllRanges();
+      window.getSelection().addRange(range);
+      document.execCommand('copy');
+      window.getSelection().removeAllRanges();
+      const ok = document.getElementById('copieOk');
+      ok.style.display = 'inline';
+      setTimeout(() => { ok.style.display = 'none'; }, 2500);
+    });
+  }
+
+  function toggleMenage(checkbox) {
+    const block = document.getElementById('menageBlock');
+    if (checkbox.checked) { block.classList.add('visible'); }
+    else { block.classList.remove('visible'); document.getElementById('menageType').value = ''; }
+  }
+
+  function toggleBricolage(checkbox) {
+    const block = document.getElementById('bricolageBlock');
+    if (checkbox.checked) { block.classList.add('visible'); }
+    else { block.classList.remove('visible'); document.getElementById('bricolageType').value = ''; }
+  }
+
+  function toggleJardinage(checkbox) {
+    const block = document.getElementById('jardinageBlock');
+    if (checkbox.checked) { block.classList.add('visible'); }
+    else { block.classList.remove('visible'); document.getElementById('jardinageType').value = ''; }
+  }
+
+  function toggleVoiture(checkbox) {
+    const block = document.getElementById('voitureBlock');
+    if (checkbox.checked) {
+      block.classList.add('visible');
+    } else {
+      block.classList.remove('visible');
+      document.getElementById('voitureType').value = '';
+    }
+  }
+
+  function toggleGarde(checkbox) {
+    const block = document.getElementById('gardeBlock');
+    if (checkbox.checked) {
+      block.classList.add('visible');
+    } else {
+      block.classList.remove('visible');
+      document.getElementById('animalPrecision').value = '';
+    }
+  }
+
+  function toggleAutre(checkbox) {
+    const block = document.getElementById('autreBlock');
+    if (checkbox.checked) {
+      block.classList.add('visible');
+    } else {
+      block.classList.remove('visible');
+      document.getElementById('autrePrecision').value = '';
+    }
+  }
+
+  function envoyerDemande() {
+    // Récupérer les services cochés
+    const checkboxes = document.querySelectorAll('input[name="services"]:checked');
+    const services = Array.from(checkboxes).map(cb => cb.value);
+
+    const prenom = document.getElementById('prenom').value.trim();
+    const tel    = document.getElementById('tel').value.trim();
+    const email  = document.getElementById('email').value.trim();
+
+    // Validations simples
+    if (services.length === 0) {
+      alert('Veuillez sélectionner au moins un service.');
+      return;
+    }
+    if (!prenom) {
+      alert('Merci de renseigner votre prénom.');
+      return;
+    }
+    if (!tel && !email) {
+      alert('Merci de renseigner au moins votre téléphone ou votre e-mail.');
+      return;
+    }
+
+    // Construire le résumé
+    const autreTexte = document.getElementById('autrePrecision').value.trim();
+    const animalTexte = document.getElementById('animalPrecision').value.trim();
+    const voitureTexte = document.getElementById('voitureType').value;
+    const jardinageTexte = document.getElementById('jardinageType').value;
+    const menageTexte = document.getElementById('menageType').value;
+    const servicesList = services.map(s => {
+      if (s === 'Autre' && autreTexte) return `Autre : ${autreTexte}`;
+      if (s === "Garde d'animaux" && animalTexte) return `Garde d'animaux — Espèce : ${document.getElementById('animalEspece').value || 'non précisée'} (${animalTexte})`;
+      if (s === 'Lavage de voiture' && voitureTexte) return `Lavage de voiture — ${voitureTexte}`;
+      if (s === 'Jardinage' && jardinageTexte) return `Jardinage — ${jardinageTexte}`;
+      if (s === 'Ménage' && menageTexte) return `Ménage — ${menageTexte}`;
+      return s;
+    }).join(', ');
+
+    const nom     = document.getElementById('nom').value.trim();
+    const adresse = document.getElementById('adresse').value.trim();
+    const message = document.getElementById('message').value.trim();
+
+    const resume =
+      `Prénom : ${prenom}\n` +
+      `Nom : ${nom || 'non renseigné'}\n` +
+      `Téléphone : ${tel || 'non renseigné'}\n` +
+      `Email : ${email || 'non renseigné'}\n` +
+      `Adresse : ${adresse || 'non renseignée'}\n` +
+      `Services demandés : ${servicesList}\n` +
+      `Message : ${message || 'aucun'}`;
+
+    document.getElementById('resumeTexte').innerText = resume;
+    document.getElementById('resumeBox').style.display = 'block';
+    document.getElementById('emailInstruction').style.display = 'block';
+    document.getElementById('resumeBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+    // Afficher le message de succès
+    document.getElementById('successMsg').classList.add('show');
+
+    // Réinitialiser le formulaire après 3 secondes
+    setTimeout(() => {
+      document.querySelectorAll('input[name="services"]').forEach(cb => cb.checked = false);
+      document.getElementById('autreBlock').classList.remove('visible');
+      document.getElementById('gardeBlock').classList.remove('visible');
+      document.getElementById('voitureBlock').classList.remove('visible');
+      document.getElementById('jardinageBlock').classList.remove('visible');
+      document.getElementById('menageBlock').classList.remove('visible');
+      document.getElementById('emailInstruction').style.display = 'none';
+      ['prenom','nom','tel','email','adresse','message','autrePrecision','animalPrecision'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      document.getElementById('successMsg').classList.remove('show');
+    }, 4000);
+  }
+</script>
+
+</body>
+</html>
